@@ -20,18 +20,18 @@ public class App {
 
     public static void main(String[] args) throws Exception {
         train();
-        int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
-        HttpServer server = null;
-        while (server == null) {
-            try { server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0); }
-            catch (BindException e) { if (++port > 8100) throw e; } // port busy: try the next
-        }
+        int port = args.length > 0 ? Integer.parseInt(args[0])
+                : Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
+        HttpServer server = HttpServer.create(new InetSocketAddress("0.0.0.0", port), 0);
         server.createContext("/", App::route);
         server.start();
         String url = "http://localhost:" + port;
-        System.out.println("Open " + url + "  (keep this window open)");
-        try { java.awt.Desktop.getDesktop().browse(URI.create(url)); }
-        catch (Exception | Error e) { System.out.println("Open that address in your browser."); }
+        System.out.println("CardioRegister server listening on port " + port);
+        if (System.getenv("PORT") == null) {
+            System.out.println("Open " + url + "  (keep this window open)");
+            try { java.awt.Desktop.getDesktop().browse(URI.create(url)); }
+            catch (Exception | Error e) { System.out.println("Open that address in your browser."); }
+        }
     }
 
     static void train() throws Exception {
